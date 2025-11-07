@@ -1,0 +1,39 @@
+# To test this configuration locally, run:
+#   go tool goreleaser release --clean --skip=publish --skip=validate
+
+version: 2
+project_name: selfcert
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - main: ./cmd/selfcert
+    binary: selfcert
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags: |
+      -s -w 
+      -X github.com/jsumners/go-selfcert/internal/misc.versionString={{.Version}}
+      -X github.com/jsumners/go-selfcert/internal/misc.commitHash={{.FullCommit}}
+
+checksum:
+  name_template: 'checksums.txt'
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
